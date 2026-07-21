@@ -31,6 +31,8 @@ describe('BookmarkList', () => {
     );
 
     expect(screen.getByText('English')).toBeInTheDocument();
+    expect(screen.getByText('Page 2 - Hello')).toBeInTheDocument();
+    expect(screen.queryByText(/Page 2 - Page 2/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open Page 2 - Hello' }));
     expect(onOpen).toHaveBeenCalledWith(bookmark);
 

@@ -57,11 +57,7 @@ export default function BookmarkList({
               </form>
             ) : (
               <>
-                <p className="bookmark-list__label">
-                  <span className="bookmark-list__page">Page {bookmark.page}</span>
-                  {' - '}
-                  {bookmark.label}
-                </p>
+                <p className="bookmark-list__label">{bookmark.label}</p>
                 <div className="bookmark-list__actions">
                   <button
                     type="button"
