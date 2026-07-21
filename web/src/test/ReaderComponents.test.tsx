@@ -2,7 +2,13 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CleanReader from '../components/CleanReader';
 import ControlDock from '../components/ControlDock';
+import { getHighlightStyle, resolvePdfPage } from '../components/PdfReader';
 import type { PreparedBook } from '../types/book';
+
+vi.mock('pdfjs-dist', () => ({
+  GlobalWorkerOptions: {},
+  getDocument: vi.fn(),
+}));
 
 const book: PreparedBook = {
   id: 'test-book',
@@ -50,6 +56,32 @@ describe('CleanReader', () => {
     fireEvent.click(screen.getByText('Three.'));
 
     expect(jumpToWordId).toHaveBeenCalledWith(2);
+  });
+});
+
+describe('PdfReader helpers', () => {
+  it('converts bottom-left PDF coordinates into CSS highlight coordinates', () => {
+    expect(
+      getHighlightStyle({ x: 10, y: 20, w: 30, h: 8 }, 2, 200),
+    ).toEqual({
+      left: 20,
+      top: 144,
+      width: 60,
+      height: 16,
+    });
+  });
+
+  it('prefers the current range page, then the current word page, then the last page', () => {
+    expect(
+      resolvePdfPage(
+        book,
+        { id: 0, page: 1, startWordId: 0, endWordId: 1, text: 'One two.' },
+        2,
+        2,
+      ),
+    ).toBe(1);
+    expect(resolvePdfPage(book, null, 2, 1)).toBe(2);
+    expect(resolvePdfPage(book, null, 99, 2)).toBe(2);
   });
 });
 

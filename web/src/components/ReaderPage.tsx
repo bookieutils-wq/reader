@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { usePlayback } from '../lib/playback/usePlayback';
 import { WebSpeechEngine } from '../lib/speech/WebSpeechEngine';
 import type { LibraryEntry, PreparedBook } from '../types/book';
 import CleanReader from './CleanReader';
 import ControlDock from './ControlDock';
+
+const PdfReader = lazy(() => import('./PdfReader'));
 
 interface ReaderPageProps {
   bookId: string;
@@ -32,11 +34,13 @@ function LoadedReader({ book }: { book: PreparedBook }) {
           jumpToWordId={playback.jumpToWordId}
         />
       ) : (
-        <section className="book-page-stub" aria-labelledby="book-page-heading">
-          <span aria-hidden="true">?</span>
-          <h2 id="book-page-heading">Book page coming soon</h2>
-          <p>Your reading place is safe while we finish this view.</p>
-        </section>
+        <Suspense fallback={<p className="reader-message">Opening book page&hellip;</p>}>
+          <PdfReader
+            book={book}
+            currentRange={playback.currentRange}
+            currentWordId={playback.currentWordId}
+          />
+        </Suspense>
       )}
 
       <ControlDock
