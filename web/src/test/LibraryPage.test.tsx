@@ -1,6 +1,7 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
+import { addBookmark } from '../lib/bookmarks';
 import type { PreparedBook } from '../types/book';
 
 const library = [
@@ -27,12 +28,38 @@ const preparedBook: PreparedBook = {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
+  sessionStorage.clear();
   window.location.hash = '';
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
 describe('LibraryPage', () => {
+  it('shows My bookmarks and opens with a pending jump', async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    addBookmark({
+      bookId: 'class-8-english',
+      wordId: 0,
+      page: 1,
+      text: 'Welcome to reading',
+    });
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(library)));
+
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'My bookmarks' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Open Page 1/ }));
+
+    expect(window.location.hash).toBe('#/read/class-8-english');
+    expect(JSON.parse(sessionStorage.getItem('studybook.pendingJump') || 'null')).toEqual({
+      bookId: 'class-8-english',
+      wordId: 0,
+    });
+  });
+
   it('loads the prepared index and links each book to its reader route', async () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
