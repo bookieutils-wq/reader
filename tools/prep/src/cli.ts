@@ -16,9 +16,16 @@ if (!pdf) {
 }
 
 const id = arg('id', 'book')!;
-const maxPagesRaw = arg('max-pages');
+const maxPagesIndex = process.argv.indexOf('--max-pages');
 let maxPages: number | undefined;
-if (maxPagesRaw !== undefined) {
+if (maxPagesIndex !== -1) {
+  const maxPagesRaw = process.argv[maxPagesIndex + 1];
+  if (maxPagesRaw === undefined || maxPagesRaw.startsWith('--')) {
+    console.error(
+      'Usage: --pdf <path> --id <id> --title <title> --lang <bcp47> --out <dir> [--max-pages N]',
+    );
+    process.exit(1);
+  }
   maxPages = Number(maxPagesRaw);
   if (!Number.isInteger(maxPages) || maxPages <= 0) {
     console.error('--max-pages must be a positive integer');
