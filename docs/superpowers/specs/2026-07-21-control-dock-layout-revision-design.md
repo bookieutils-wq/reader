@@ -16,7 +16,7 @@
 
 - Changing playback, page navigation, or bookmark behavior
 - Redesigning the primary dock control set
-- New visual theme beyond Notebook & Chalk tokens already in use
+- Adopting a light notebook dock or wooden-shelf theme (considered; not chosen)
 
 ## Root cause (layout)
 
@@ -27,22 +27,28 @@ The More panel uses `grid-template-columns: repeat(4, minmax(0, 1fr))` inside a 
 | Topic | Decision |
 | --- | --- |
 | Expanded layout | **2x2 control cards** (not 4 columns) |
+| Visual theme | **Classic Chalk Cards** (current chalkboard dock + subtle inset cards) |
 | Card order | Row 1: Navigate, Speed; Row 2: Follow by, Show |
-| Card chrome | Subtle chalk card: padding, light border, soft fill; group label on top |
-| Icons only | Inside Show card, under the view chips, left-aligned with the card content |
+| Card chrome | Soft dark inset: `rgba(0,0,0,0.14)` fill, light chalk border, padding, rounded corners; uppercase group label on top |
+| Icons only | Inside Show card, under the view chips |
 | Bookmarks | Full-width row below the 2x2 grid, separated by a divider |
 | Primary dock | Unchanged |
-| Overflow | Buttons wrap **inside** a card only; cards never overflow into each other (`min-width: 0`, `overflow: hidden` avoided for focus outlines — use wrapping instead) |
+| Overflow | Buttons wrap **inside** a card only; cards never overflow into each other (`min-width: 0`; prefer wrapping over clipping) |
 
 ## Approach chosen
 
-**2x2 labeled cards**
+**2x2 labeled cards + Classic Chalk theme**
 
-Alternatives considered:
+Layout alternatives considered:
 
-1. **2x2 cards (chosen)** — each group gets ~half the dock width; stable alignment; no overlap at label widths.
-2. Auto-fit wrapping cards — flexible but row alignment drifts.
-3. Vertical accordion — compact but extra taps for children.
+1. **2x2 cards (chosen)** - each group gets about half the dock width; stable alignment; no overlap at label widths.
+2. Auto-fit wrapping cards - flexible but row alignment drifts.
+3. Vertical accordion - compact but extra taps for children.
+
+Theme alternatives shown in companion and rejected for this pass:
+
+- **B Notebook Study Cards** - brighter lined paper; too big a departure from the existing chalkboard dock.
+- **C Blackboard Shelves** - wooden ledges/labels; more decorative than needed for this bugfix.
 
 ## Layout structure
 
@@ -67,30 +73,36 @@ Alternatives considered:
 ### CSS rules (intent)
 
 - `.control-dock__more-grid`: `grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;`
-- Each grid child (Navigate, Speed, HighlightModePicker, Show group): card styles via a shared class e.g. `.control-dock__card` / enhance `.dock-picker` when inside more-grid.
-- `.dock-picker__choices` / playback / speed: `flex-wrap: wrap;` with consistent gap; `justify-content: center` or `flex-start` consistently (prefer **center** within the card).
+- Each grid child gets shared card class (e.g. `.control-dock__card` or `.dock-picker` inside more-grid):
+  - padding ~0.65-0.85rem
+  - background `rgba(0, 0, 0, 0.14)`
+  - border `1px solid rgba(232, 240, 232, 0.28)`
+  - border-radius ~8-9px
+- `.dock-picker__choices` / playback / speed: `flex-wrap: wrap;` with consistent gap; `justify-content: center` within the card.
 - `@media (max-width: 600px)`: `grid-template-columns: 1fr;` (one card per row).
-- Remove the 4-column wide breakpoint and the mid-width 2-column rule that still assumed four items in a row of four — mid and wide both use **2 columns** until mobile stacks to 1.
-- Active chips (`aria-pressed`) must not use transforms that pull them out of flow over siblings; keep hover `translateY` small or disable horizontal overflow from transforms (`overflow: visible` on card, wrap so neighbors have room).
+- Remove the 4-column wide breakpoint; mid and wide both use **2 columns** until mobile stacks to 1.
+- Keep hover lift small so active chips do not paint over siblings; wrapping gives neighbors room.
 
 ### Icons-only mode
 
-Same 2x2 grid. Cards stay the same size; only button labels hide. Show card still contains the prefs toggle under the view chips.
+Same 2x2 chalk cards. Cards stay the same size; only button labels hide. Show card still contains the prefs toggle under the view chips.
 
 ## Testing
 
 | Area | Coverage |
 | --- | --- |
 | `ReaderComponents.test.tsx` | Keep group landmarks (Navigate, Speed, Highlight mode, Reader view, Bookmarks); Icons only still under Show when More is open |
-| Manual | Labels mode at ~900–1100px: no overlapping buttons; icons-only: even 2x2; mobile: stacked cards |
+| Manual | Labels mode at ~900-1100px: no overlapping buttons; icons-only: even 2x2 chalk cards; mobile: stacked cards |
 
 ## Success criteria
 
 - In labels mode, no control button overlaps another in the More panel at typical desktop/tablet widths.
 - Icons-only More panel still uses a tidy 2x2 with Icons only inside Show.
+- Dock remains Classic Chalk (dark board + soft inset cards), not a new brand look.
 - Primary dock and bookmarks behavior unchanged; existing tests still pass.
 
 ## Out of scope
 
 - Changing which controls live in More vs primary
 - Redesigning bookmark row internals
+- Shipping Notebook or Wooden Shelf themes
