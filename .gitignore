@@ -1,3 +1,6 @@
 .superpowers/
 .DS_Store
 .worktrees/
+web/node_modules
+web/dist
+tools/prep/node_modules

@@ -1,0 +1,23 @@
+:root {
+  --paper: #f7fafc;
+  --paper-line: #d6e4f0;
+  --margin-line: #f0a0a0;
+  --ink: #1a3a5c;
+  --chalk-board: #2a4a3a;
+  --chalk-text: #e8f0e8;
+  --accent-play: #88c8a0;
+  --highlight: #f0e050;
+  --tile-border: #7aa8d4;
+  --tile-bg: #fffef5;
+  --control-min: 56px;
+  --reader-font-size: 1.35rem;
+  --reader-line-height: 1.7;
+  font-family: "Nunito", "Trebuchet MS", sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
