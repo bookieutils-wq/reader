@@ -16,6 +16,16 @@ body {
   min-height: 100vh;
 }
 
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle at center, rgba(26, 58, 92, 0.07) 0 1px, transparent 1.5px);
+  background-size: 18px 18px;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
 #root { min-height: 100vh; }
 
 .app-shell {
@@ -38,8 +48,206 @@ body {
 }
 
 .brand {
-  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-size: clamp(3.4rem, 11vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
   font-weight: 800;
-  margin: 0 0 0.5rem;
+  margin: 0;
+  color: var(--chalk-text);
+  text-shadow: 2px 3px 0 rgba(12, 31, 24, 0.32);
+}
+
+.library-page {
+  padding: clamp(0.75rem, 3vw, 2.5rem) 0 4rem 3rem;
+}
+
+.library-hero {
+  position: relative;
+  overflow: hidden;
+  max-width: 760px;
+  padding: clamp(2rem, 6vw, 4rem);
+  color: var(--chalk-text);
+  background: var(--chalk-board);
+  border: 5px solid #d9c89e;
+  box-shadow: 0 10px 0 rgba(26, 58, 92, 0.16), inset 0 0 0 2px rgba(255, 255, 255, 0.1);
+  transform: rotate(-0.6deg);
+}
+
+.library-hero::after {
+  content: "";
+  position: absolute;
+  right: -3rem;
+  bottom: -4.5rem;
+  width: 15rem;
+  height: 9rem;
+  border: 3px solid rgba(232, 240, 232, 0.16);
+  border-radius: 50%;
+  transform: rotate(-18deg);
+}
+
+.library-hero__label {
+  margin: 0 0 0.7rem;
+  color: #c9e7cf;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.library-hero__tagline {
+  max-width: 30rem;
+  margin: 1.25rem 0 0;
+  font-size: clamp(1rem, 2.3vw, 1.3rem);
+}
+
+.library-hero__doodle {
+  position: absolute;
+  top: 1rem;
+  right: 1.4rem;
+  color: var(--highlight);
+  font-size: 2.5rem;
+  transform: rotate(12deg);
+}
+
+.library-shelf {
+  margin-top: clamp(2.5rem, 7vw, 5rem);
+}
+
+.library-shelf__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
   color: #2a5a8a;
+}
+
+.library-shelf__heading h2 {
+  margin: 0;
+  font-size: clamp(1.55rem, 4vw, 2.2rem);
+}
+
+.library-shelf__heading span {
+  color: var(--margin-line);
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 290px));
+  gap: 1.6rem;
+}
+
+.book-tile {
+  position: relative;
+  display: flex;
+  min-height: 220px;
+  padding: 2rem 1.75rem 1.5rem;
+  flex-direction: column;
+  color: var(--ink);
+  background:
+    linear-gradient(rgba(122, 168, 212, 0.13) 1px, transparent 1px),
+    var(--tile-bg);
+  background-size: 100% 29px;
+  border: 3px dashed var(--tile-border);
+  border-radius: 8px 18px 9px 14px;
+  box-shadow: 7px 8px 0 rgba(42, 90, 138, 0.11);
+  text-decoration: none;
+  transform: rotate(0.35deg);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.book-tile:hover,
+.book-tile:focus-visible {
+  box-shadow: 10px 12px 0 rgba(42, 90, 138, 0.16);
+  outline: 4px solid rgba(240, 224, 80, 0.7);
+  outline-offset: 4px;
+  transform: rotate(-1deg) translateY(-5px);
+}
+
+.book-tile__tape {
+  position: absolute;
+  width: 72px;
+  height: 24px;
+  top: -13px;
+  left: 50%;
+  background: rgba(240, 224, 80, 0.7);
+  transform: translateX(-50%) rotate(-2deg);
+}
+
+.book-tile__eyebrow {
+  align-self: flex-start;
+  padding: 0.22rem 0.6rem;
+  color: var(--chalk-text);
+  background: var(--chalk-board);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-1deg);
+}
+
+.book-tile__title {
+  margin: 1.4rem 0;
+  font-size: 2rem;
+  line-height: 1.05;
+}
+
+.book-tile__action {
+  margin-top: auto;
+  color: #2a5a8a;
+  font-weight: 800;
+}
+
+.library-message {
+  display: inline-block;
+  padding: 0.65rem 0.9rem;
+  background: var(--tile-bg);
+  border-bottom: 3px solid var(--highlight);
+  font-size: 1.05rem;
+}
+
+.reader-placeholder {
+  min-height: 70vh;
+  padding: 4rem 1rem 2rem 3rem;
+}
+
+.reader-placeholder__back {
+  color: #2a5a8a;
+  font-weight: 800;
+}
+
+.reader-placeholder__label {
+  margin: 4rem 0 0.5rem;
+  color: #2a5a8a;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.reader-placeholder h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 4rem);
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .app-shell::before {
+    left: 1.25rem;
+  }
+
+  .library-page {
+    padding-left: 1.75rem;
+  }
+
+  .library-hero {
+    border-width: 4px;
+  }
+
+  .book-grid {
+    grid-template-columns: 1fr;
+  }
 }
