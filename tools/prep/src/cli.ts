@@ -17,6 +17,14 @@ if (!pdf) {
 
 const id = arg('id', 'book')!;
 const maxPagesRaw = arg('max-pages');
+let maxPages: number | undefined;
+if (maxPagesRaw !== undefined) {
+  maxPages = Number(maxPagesRaw);
+  if (!Number.isInteger(maxPages) || maxPages <= 0) {
+    console.error('--max-pages must be a positive integer');
+    process.exit(1);
+  }
+}
 
 await prepareBook({
   pdfPath: path.resolve(pdf),
@@ -26,7 +34,7 @@ await prepareBook({
   language: arg('lang', 'en-IN')!,
   publicPdfPath: arg('public-pdf', `/books/${path.basename(pdf)}`)!,
   outDir: path.resolve(arg('out', '../../web/public/prepared')!),
-  maxPages: maxPagesRaw ? Number(maxPagesRaw) : undefined,
+  maxPages,
 });
 
 console.log('Prepared', id);
