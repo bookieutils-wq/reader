@@ -129,11 +129,19 @@ export function usePlayback(book: PreparedBook, engine: SpeechEngine) {
   }
 
   function goToPage(pageNumber: number): void {
-    const targetPage = Math.min(
-      Math.max(pageNumber, book.pages[0]?.pageNumber ?? 1),
-      book.pages[book.pages.length - 1]?.pageNumber ?? 1,
-    );
-    const firstWord = book.words.find((word) => word.page === targetPage);
+    const firstPage = book.pages[0]?.pageNumber ?? 1;
+    const lastPage = book.pages[book.pages.length - 1]?.pageNumber ?? 1;
+    const targetPage = Math.min(Math.max(pageNumber, firstPage), lastPage);
+
+    const rangeIndex = ranges.findIndex((range) => range.page === targetPage);
+    if (rangeIndex >= 0) {
+      moveTo(rangeIndex);
+      return;
+    }
+
+    const firstWord =
+      book.words.find((word) => word.page >= targetPage) ??
+      book.words[book.words.length - 1];
     if (!firstWord) return;
     jumpToWordId(firstWord.id);
   }

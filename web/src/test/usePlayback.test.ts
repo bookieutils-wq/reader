@@ -50,6 +50,32 @@ const book: PreparedBook = {
   ],
 };
 
+const spanningBook: PreparedBook = {
+  id: 'span-book',
+  title: 'Span Book',
+  classLabel: 'Class 1',
+  language: 'en-US',
+  pdfPath: '/span.pdf',
+  pages: [
+    { pageNumber: 1, width: 100, height: 100 },
+    { pageNumber: 2, width: 100, height: 100 },
+  ],
+  words: [
+    { id: 0, text: 'Alpha', page: 1, bbox: { x: 0, y: 0, w: 10, h: 10 } },
+    { id: 1, text: 'beta', page: 2, bbox: { x: 0, y: 0, w: 10, h: 10 } },
+    { id: 2, text: 'Gamma.', page: 2, bbox: { x: 10, y: 0, w: 10, h: 10 } },
+  ],
+  lines: [
+    { id: 0, page: 1, startWordId: 0, endWordId: 0, text: 'Alpha' },
+    { id: 1, page: 2, startWordId: 1, endWordId: 2, text: 'beta Gamma.' },
+  ],
+  sentences: [
+    // Mirrors Tamil: one sentence labeled page 1 that still contains page-2 words
+    { id: 0, page: 1, startWordId: 0, endWordId: 1, text: 'Alpha beta' },
+    { id: 1, page: 2, startWordId: 2, endWordId: 2, text: 'Gamma.' },
+  ],
+};
+
 beforeEach(() => localStorage.clear());
 
 describe('usePlayback', () => {
@@ -178,6 +204,22 @@ describe('usePlayback', () => {
     act(() => result.current.goToPage(1));
     expect(result.current.currentPage).toBe(1);
     expect(result.current.currentWordId).toBe(0);
+  });
+
+  it('goes to the first range labeled for the target page even when an earlier sentence contains that page word', () => {
+    const { result } = renderHook(() => usePlayback(spanningBook, new FakeSpeechEngine()));
+
+    expect(result.current.mode).toBe('sentence');
+    expect(result.current.currentPage).toBe(1);
+
+    act(() => result.current.goToPage(2));
+    expect(result.current.currentPage).toBe(2);
+    expect(result.current.currentRange?.text).toBe('Gamma.');
+    expect(result.current.currentWordId).toBe(2);
+
+    act(() => result.current.goToPage(1));
+    expect(result.current.currentPage).toBe(1);
+    expect(result.current.currentRange?.text).toBe('Alpha beta');
   });
 
   it('changes rate in tenths and clamps persisted preferences to supported limits', () => {
