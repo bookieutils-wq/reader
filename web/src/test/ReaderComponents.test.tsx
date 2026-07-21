@@ -1,0 +1,90 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import CleanReader from '../components/CleanReader';
+import ControlDock from '../components/ControlDock';
+import type { PreparedBook } from '../types/book';
+
+const book: PreparedBook = {
+  id: 'test-book',
+  title: 'A Bright Story',
+  classLabel: 'Class 1',
+  language: 'en-US',
+  pdfPath: '/test.pdf',
+  pages: [
+    { pageNumber: 1, width: 100, height: 100 },
+    { pageNumber: 2, width: 100, height: 100 },
+  ],
+  words: [
+    { id: 0, text: 'One', page: 1, bbox: { x: 0, y: 0, w: 10, h: 10 } },
+    { id: 1, text: 'two.', page: 1, bbox: { x: 10, y: 0, w: 10, h: 10 } },
+    { id: 2, text: 'Three.', page: 2, bbox: { x: 0, y: 10, w: 10, h: 10 } },
+  ],
+  lines: [],
+  sentences: [],
+};
+
+afterEach(cleanup);
+
+describe('CleanReader', () => {
+  it('groups words by page and marks every word in the current range active', () => {
+    render(
+      <CleanReader
+        book={book}
+        currentRange={{ id: 0, page: 1, startWordId: 0, endWordId: 1, text: 'One two.' }}
+        jumpToWordId={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Page 1')).toBeInTheDocument();
+    expect(screen.getByText('Page 2')).toBeInTheDocument();
+    expect(screen.getByText('One')).toHaveClass('is-active');
+    expect(screen.getByText('two.')).toHaveClass('is-active');
+    expect(screen.getByText('Three.')).not.toHaveClass('is-active');
+    expect(screen.getByText('One')).toHaveAttribute('data-word-id', '0');
+  });
+
+  it('jumps to a clicked word', () => {
+    const jumpToWordId = vi.fn();
+    render(<CleanReader book={book} currentRange={null} jumpToWordId={jumpToWordId} />);
+
+    fireEvent.click(screen.getByText('Three.'));
+
+    expect(jumpToWordId).toHaveBeenCalledWith(2);
+  });
+});
+
+describe('ControlDock', () => {
+  it('shows labeled playback, highlight, and view controls', () => {
+    render(
+      <ControlDock
+        isPlaying={false}
+        onPlay={vi.fn()}
+        onPause={vi.fn()}
+        onSlower={vi.fn()}
+        onFaster={vi.fn()}
+        onPrev={vi.fn()}
+        onNext={vi.fn()}
+        mode="sentence"
+        onModeChange={vi.fn()}
+        view="easy"
+        onViewChange={vi.fn()}
+        rate={0.9}
+      />,
+    );
+
+    for (const name of [
+      'Play',
+      'Slow',
+      'Faster',
+      'Previous',
+      'Next',
+      'Sentence',
+      'Line',
+      'Word',
+      'Easy text',
+      'Book page',
+    ]) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+  });
+});
