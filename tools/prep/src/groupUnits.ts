@@ -54,7 +54,7 @@ export function groupSentences(words: WordUnit[]): RangeUnit[] {
   const sentences: RangeUnit[] = [];
   let start = 0;
   let id = 0;
-  const enders = /[.!?…]["')\]]*$/;
+  const enders = /[.!?\u2026]["')\]]*$/;
 
   for (let i = 0; i < words.length; i++) {
     const isLast = i === words.length - 1;

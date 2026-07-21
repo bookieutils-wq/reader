@@ -31,6 +31,7 @@ function LoadedReader({ book }: { book: PreparedBook }) {
         <CleanReader
           book={book}
           currentRange={playback.currentRange}
+          currentWordId={playback.currentWordId}
           jumpToWordId={playback.jumpToWordId}
         />
       ) : (

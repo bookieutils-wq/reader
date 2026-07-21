@@ -27,27 +27,38 @@ const book: PreparedBook = {
 afterEach(cleanup);
 
 describe('CleanReader', () => {
-  it('groups words by page and marks every word in the current range active', () => {
+  it('renders only the current range page and marks its range active', () => {
     render(
       <CleanReader
         book={book}
         currentRange={{ id: 0, page: 1, startWordId: 0, endWordId: 1, text: 'One two.' }}
+        currentWordId={0}
         jumpToWordId={vi.fn()}
       />,
     );
 
     expect(screen.getByText('Page 1')).toBeInTheDocument();
-    expect(screen.getByText('Page 2')).toBeInTheDocument();
+    expect(screen.queryByText('Page 2')).not.toBeInTheDocument();
     expect(screen.getByText('One')).toHaveClass('is-active');
     expect(screen.getByText('two.')).toHaveClass('is-active');
-    expect(screen.getByText('Three.')).not.toHaveClass('is-active');
+    expect(screen.queryByText('Three.')).not.toBeInTheDocument();
     expect(screen.getByText('One')).toHaveAttribute('data-word-id', '0');
+    expect(screen.getByText('One')).toHaveAttribute('tabindex', '-1');
   });
 
-  it('jumps to a clicked word', () => {
+  it('uses the current word page and jumps to a clicked word', () => {
     const jumpToWordId = vi.fn();
-    render(<CleanReader book={book} currentRange={null} jumpToWordId={jumpToWordId} />);
+    render(
+      <CleanReader
+        book={book}
+        currentRange={null}
+        currentWordId={2}
+        jumpToWordId={jumpToWordId}
+      />,
+    );
 
+    expect(screen.queryByText('Page 1')).not.toBeInTheDocument();
+    expect(screen.getByText('Page 2')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Three.'));
 
     expect(jumpToWordId).toHaveBeenCalledWith(2);
@@ -113,5 +124,6 @@ describe('ControlDock', () => {
     ]) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
+    expect(screen.getByText('▶')).toBeInTheDocument();
   });
 });

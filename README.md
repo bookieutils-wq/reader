@@ -34,4 +34,4 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. Chrome is recommended for the most accurate word-by-word speech synchronization.
+Open the local URL printed by Vite. Chrome is recommended for the most accurate word-by-word speech synchronization, and a Chrome smoke test of speech playback is recommended before release.

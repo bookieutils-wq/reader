@@ -49,7 +49,7 @@ export default function ControlDock({
           onClick={isPlaying ? onPause : onPlay}
           type="button"
         >
-          <span aria-hidden="true">{isPlaying ? '?' : '?'}</span>
+          <span aria-hidden="true">{isPlaying ? '\u23F8' : '\u25B6'}</span>
           {isPlaying ? 'Pause' : 'Play'}
         </button>
         <button aria-label="Next" className="dock-button" onClick={onNext} type="button">
