@@ -573,6 +573,105 @@ body::after {
   border: 0;
 }
 
+.bookmark-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bookmark-list__item {
+  padding: 0.65rem 0.75rem;
+  background: rgba(255, 254, 245, 0.92);
+  border: 2px solid var(--tile-border);
+  border-radius: 8px;
+}
+
+.bookmark-list__book {
+  margin: 0 0 0.25rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.bookmark-list__label {
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+}
+
+.bookmark-list__page {
+  font-weight: 800;
+}
+
+.bookmark-list__actions,
+.bookmark-list__rename {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.bookmark-list__actions button,
+.bookmark-list__rename button {
+  min-height: var(--control-min);
+  padding: 0.45rem 0.75rem;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid var(--tile-border);
+  border-radius: 7px;
+  background: #fffef5;
+  color: var(--ink);
+}
+
+.bookmark-list__rename input {
+  min-height: var(--control-min);
+  min-width: 10rem;
+  flex: 1;
+  padding: 0.35rem 0.55rem;
+  font: inherit;
+  font-weight: 700;
+  border: 2px solid var(--tile-border);
+  border-radius: 7px;
+}
+
+.bookmarks-strip {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  background: #fff7a3;
+  border: 3px solid var(--tile-border);
+  border-radius: 10px;
+}
+
+.bookmarks-strip h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.control-dock__bookmarks {
+  width: 100%;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.control-dock__bookmarks .bookmark-list__item {
+  background: rgba(0, 0, 0, 0.22);
+  border-color: rgba(232, 240, 232, 0.45);
+  color: var(--chalk-text);
+}
+
+.control-dock__bookmarks .bookmark-list__label,
+.control-dock__bookmarks .bookmark-list__book {
+  color: var(--chalk-text);
+}
+
+.control-dock__bookmarks .bookmark-list__actions button,
+.control-dock__bookmarks .bookmark-list__rename button,
+.control-dock__bookmarks .bookmark-list__rename input {
+  color: var(--ink);
+  background: #fffef5;
+}
+
 @media (max-width: 600px) {
   .app-shell {
     padding-left: 0.75rem;
