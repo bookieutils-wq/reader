@@ -59,7 +59,7 @@ export default function BookmarkList({
               <>
                 <p className="bookmark-list__label">
                   <span className="bookmark-list__page">Page {bookmark.page}</span>
-                  {' — '}
+                  {' - '}
                   {bookmark.label}
                 </p>
                 <div className="bookmark-list__actions">
