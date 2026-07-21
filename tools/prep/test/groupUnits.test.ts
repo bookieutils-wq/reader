@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupLines, groupSentences } from '../src/groupUnits';
+import { groupLines, groupSentences } from '../src/groupUnits.js';
 
 const words = [
   { id: 0, text: 'Once', page: 1, bbox: { x: 10, y: 200, w: 20, h: 12 } },
