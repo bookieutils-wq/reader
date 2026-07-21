@@ -35,6 +35,7 @@
 | Reader default | Clean extracted-text reader |
 | Alternate view | Original PDF page with highlight overlay |
 | First book to prove pipeline | `books/Class 8/English_2024_Edition.pdf` |
+| Visual theme | **Notebook & Chalk** ù lined-paper + chalkboard school aesthetic |
 
 ## Approach chosen
 
@@ -108,6 +109,59 @@ books/*.pdf  -->  prep tool  -->  prepared book JSON + index
 - Large hit targets.
 - Persist book, page, highlight mode, and speed on the device.
 
+## UI and theming (school-kid friendly)
+
+Chosen direction: **Notebook & Chalk** ù clearly ùschool,ù playful stationery vibe, not babyish and not corporate.
+
+### Visual language
+
+- **Background:** soft lined-notebook paper (subtle horizontal rules; light margin accent).
+- **Surfaces:** cream/off-white ùindex cardù tiles for books; chalkboard panel for the active reading strip / control dock.
+- **Borders:** dashed or chalky outlines on book tiles; solid chalk edges on primary controls.
+- **Highlight:** bright chalk-yellow / soft lime on the current sentence/line/word so it pops on both paper and chalk surfaces.
+- **Brand:** ùStudybookù as a clear hero/header signal on the library and reader (not tiny nav-only text).
+
+### Color tokens (illustrative; finalize in CSS variables)
+
+| Token | Role | Example |
+| --- | --- | --- |
+| `--paper` | App background | light lined blue-gray paper |
+| `--ink` | Body text | deep navy / slate |
+| `--chalk-board` | Control dock / focus panel | deep green-slate |
+| `--chalk-text` | Text on chalkboard | soft off-white |
+| `--accent-play` | Primary play action | bright chalk white on board, or leaf green |
+| `--highlight` | Active reading unit | chalk yellow |
+| `--tile-border` | Book cards | dashed sky blue |
+
+Avoid purple gradients, dark-mode-first UI, tiny icon-only toolbars, and dense ùdashboardù layouts.
+
+### Typography
+
+- Rounded, readable display font for titles and big buttons (e.g. Nunito / Fredoka / similar ù not Inter/Roboto/Arial as the primary stack).
+- Comfortable body size in clean reader (roughly 20ù24px desktop; scales up on tablet).
+- Generous line-height for following along.
+
+### Controls (kid-first)
+
+- Bottom control dock always visible while reading.
+- Huge Play/Pause (minimum ~56px touch target).
+- Separate Slow / Faster buttons (turtle / rabbit or clear text labels) ù not a tiny slider only.
+- Mode picker as three large labeled chips: Sentence ù Line ù Word.
+- View toggle as plain language: **Easy text** (clean reader) / **Book page** (PDF).
+- Icon + text labels so meaning is obvious without guessing.
+
+### Motion (light, purposeful)
+
+- Soft highlight fade when the unit advances.
+- Gentle press feedback on big buttons.
+- No noisy confetti or constant animation that distracts from reading.
+
+### Accessibility
+
+- High contrast between text, highlight, and background.
+- Keyboard and screen-reader friendly semantics for controls.
+- Respect `prefers-reduced-motion`.
+
 ## Speech and highlight sync
 
 ### SpeechEngine
@@ -170,8 +224,8 @@ Output location (illustrative): `books/Class 8/prepared/` plus a library index f
 Must have:
 
 - Prep pipeline proven on English book, then run for remaining Class 8 PDFs.
-- Library UI.
-- Clean reader + PDF view toggle.
+- Library UI with Notebook & Chalk theming.
+- Clean reader + PDF view toggle with kid-sized control dock.
 - Play / Pause / Speed / Previous / Next.
 - Highlight modes: Sentence (default), Line, Word.
 - Persist position and settings locally.
@@ -187,6 +241,7 @@ Later:
 ## Success criteria
 
 - A child can open a book in the browser, press Play, and follow highlighted text without adult help for basic controls.
+- The UI looks school-kid friendly (Notebook & Chalk): large controls, clear labels, readable type, obvious highlight.
 - Switching between clean reader and PDF view keeps the same place in the book.
 - Sentence mode works reliably in a modern Chromium browser.
 - Prep can be re-run for a new or updated PDF without app code changes.
