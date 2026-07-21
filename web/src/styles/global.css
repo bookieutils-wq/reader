@@ -209,7 +209,11 @@ body::after {
 
 .reader-page {
   min-height: 100vh;
-  padding: 1rem 0 23rem 3rem;
+  padding: 1rem 0 8rem 3rem;
+}
+
+.reader-page:has(.control-dock--more-open) {
+  padding-bottom: 16rem;
 }
 
 .reader-page--message {
@@ -379,10 +383,11 @@ body::after {
   right: max(0.75rem, calc(50% - 480px + 0.75rem));
   bottom: 0.75rem;
   left: max(0.75rem, calc(50% - 480px + 0.75rem));
-  display: grid;
-  grid-template-columns: 1.4fr 1.2fr 0.9fr 1fr 1fr auto;
-  gap: 0.7rem;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  align-items: stretch;
+  max-width: 100%;
   padding: 0.85rem 1rem;
   color: var(--chalk-text);
   background:
@@ -394,7 +399,24 @@ body::after {
   box-shadow: 0 8px 0 rgba(12, 31, 24, 0.25);
 }
 
-.control-dock__pages,
+.control-dock__primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.control-dock__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 0.55rem;
+  border-bottom: 2px solid rgba(232, 240, 232, 0.25);
+}
+
 .control-dock__playback,
 .control-dock__speed,
 .control-dock__prefs,
@@ -457,6 +479,14 @@ body::after {
   font-weight: 800;
   cursor: pointer;
   transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.dock-button__label {
+  white-space: nowrap;
+}
+
+.dock-button--more[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .dock-button:disabled {
@@ -567,7 +597,7 @@ body::after {
 
   .reader-page {
     padding-right: 0.25rem;
-    padding-bottom: 38rem;
+    padding-bottom: 12rem;
     padding-left: 1.75rem;
   }
 
@@ -576,23 +606,21 @@ body::after {
   }
 
   .control-dock {
-    grid-template-columns: 1fr;
     max-height: calc(100vh - 1.5rem);
     overflow-y: auto;
   }
 
-  .dock-button,
-  .dock-chip {
-    flex: 1;
+  .reader-page:has(.control-dock--more-open) {
+    padding-bottom: 22rem;
   }
 }
 
 @media (min-width: 601px) and (max-width: 1100px) {
   .reader-page {
-    padding-bottom: 32rem;
+    padding-bottom: 10rem;
   }
 
-  .control-dock {
-    grid-template-columns: 1fr 1fr;
+  .reader-page:has(.control-dock--more-open) {
+    padding-bottom: 18rem;
   }
 }

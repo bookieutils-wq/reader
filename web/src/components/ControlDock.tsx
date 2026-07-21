@@ -49,6 +49,7 @@ export default function ControlDock({
   onShowLabelsChange,
 }: ControlDockProps) {
   const [draftPage, setDraftPage] = useState(String(currentPage));
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     setDraftPage(String(currentPage));
@@ -66,10 +67,55 @@ export default function ControlDock({
 
   return (
     <aside
-      className={`control-dock${showLabels ? '' : ' control-dock--icons-only'}`}
+      className={`control-dock${showLabels ? '' : ' control-dock--icons-only'}${
+        moreOpen ? ' control-dock--more-open' : ''
+      }`}
       aria-label="Reading controls"
     >
-      <div className="control-dock__pages" aria-label="Page navigation" role="group">
+      {moreOpen ? (
+        <div className="control-dock__more" id="control-dock-more">
+          <div className="control-dock__playback" aria-label="Playback" role="group">
+            <button aria-label="Previous" className="dock-button" onClick={onPrev} type="button">
+              <span aria-hidden="true">{'\u23EE'}</span>
+              <DockLabel show={showLabels}>Previous</DockLabel>
+            </button>
+            <button aria-label="Next" className="dock-button" onClick={onNext} type="button">
+              <span aria-hidden="true">{'\u23ED'}</span>
+              <DockLabel show={showLabels}>Next</DockLabel>
+            </button>
+          </div>
+
+          <div className="control-dock__speed" aria-label="Reading speed" role="group">
+            <button aria-label="Slow" className="dock-button" onClick={onSlower} type="button">
+              <span aria-hidden="true">{'\uD83D\uDC22'}</span>
+              <DockLabel show={showLabels}>Slow</DockLabel>
+            </button>
+            <output aria-label="Current speed">{rate.toFixed(1)}&times;</output>
+            <button aria-label="Faster" className="dock-button" onClick={onFaster} type="button">
+              <span aria-hidden="true">{'\uD83D\uDC07'}</span>
+              <DockLabel show={showLabels}>Faster</DockLabel>
+            </button>
+          </div>
+
+          <HighlightModePicker mode={mode} onChange={onModeChange} showLabels={showLabels} />
+          <ViewToggle view={view} onChange={onViewChange} showLabels={showLabels} />
+
+          <div className="control-dock__prefs">
+            <button
+              aria-label={showLabels ? 'Icons only' : 'Show labels'}
+              aria-pressed={!showLabels}
+              className="dock-button dock-button--prefs"
+              onClick={() => onShowLabelsChange(!showLabels)}
+              type="button"
+            >
+              <span aria-hidden="true">{showLabels ? '\u25A1' : '\u2630'}</span>
+              <DockLabel show={showLabels}>Icons only</DockLabel>
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="control-dock__primary">
         <button
           aria-label="Previous page"
           className="dock-button"
@@ -99,6 +145,16 @@ export default function ControlDock({
         </form>
 
         <button
+          aria-label={isPlaying ? 'Pause' : 'Play'}
+          className="dock-button dock-button--play"
+          onClick={isPlaying ? onPause : onPlay}
+          type="button"
+        >
+          <span aria-hidden="true">{isPlaying ? '\u23F8' : '\u25B6'}</span>
+          <DockLabel show={showLabels}>{isPlaying ? 'Pause' : 'Play'}</DockLabel>
+        </button>
+
+        <button
           aria-label="Next page"
           className="dock-button"
           disabled={currentPage >= pageCount}
@@ -108,53 +164,17 @@ export default function ControlDock({
           <DockLabel show={showLabels}>Next page</DockLabel>
           <span aria-hidden="true">{'\u25B6'}</span>
         </button>
-      </div>
 
-      <div className="control-dock__playback" aria-label="Playback" role="group">
-        <button aria-label="Previous" className="dock-button" onClick={onPrev} type="button">
-          <span aria-hidden="true">{'\u23EE'}</span>
-          <DockLabel show={showLabels}>Previous</DockLabel>
-        </button>
         <button
-          aria-label={isPlaying ? 'Pause' : 'Play'}
-          className="dock-button dock-button--play"
-          onClick={isPlaying ? onPause : onPlay}
+          aria-controls="control-dock-more"
+          aria-expanded={moreOpen}
+          aria-label={moreOpen ? 'Hide controls' : 'More controls'}
+          className="dock-button dock-button--more"
+          onClick={() => setMoreOpen((open) => !open)}
           type="button"
         >
-          <span aria-hidden="true">{isPlaying ? '\u23F8' : '\u25B6'}</span>
-          <DockLabel show={showLabels}>{isPlaying ? 'Pause' : 'Play'}</DockLabel>
-        </button>
-        <button aria-label="Next" className="dock-button" onClick={onNext} type="button">
-          <span aria-hidden="true">{'\u23ED'}</span>
-          <DockLabel show={showLabels}>Next</DockLabel>
-        </button>
-      </div>
-
-      <div className="control-dock__speed" aria-label="Reading speed" role="group">
-        <button aria-label="Slow" className="dock-button" onClick={onSlower} type="button">
-          <span aria-hidden="true">{'\uD83D\uDC22'}</span>
-          <DockLabel show={showLabels}>Slow</DockLabel>
-        </button>
-        <output aria-label="Current speed">{rate.toFixed(1)}&times;</output>
-        <button aria-label="Faster" className="dock-button" onClick={onFaster} type="button">
-          <span aria-hidden="true">{'\uD83D\uDC07'}</span>
-          <DockLabel show={showLabels}>Faster</DockLabel>
-        </button>
-      </div>
-
-      <HighlightModePicker mode={mode} onChange={onModeChange} showLabels={showLabels} />
-      <ViewToggle view={view} onChange={onViewChange} showLabels={showLabels} />
-
-      <div className="control-dock__prefs">
-        <button
-          aria-label={showLabels ? 'Icons only' : 'Show labels'}
-          aria-pressed={!showLabels}
-          className="dock-button dock-button--prefs"
-          onClick={() => onShowLabelsChange(!showLabels)}
-          type="button"
-        >
-          <span aria-hidden="true">{showLabels ? '\u25A1' : '\u2630'}</span>
-          <DockLabel show={showLabels}>Icons only</DockLabel>
+          <span aria-hidden="true">{moreOpen ? '\u25BC' : '\u25B2'}</span>
+          <DockLabel show={showLabels}>{moreOpen ? 'Hide' : 'More'}</DockLabel>
         </button>
       </div>
     </aside>

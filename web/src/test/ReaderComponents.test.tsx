@@ -112,13 +112,35 @@ describe('ControlDock', () => {
     onShowLabelsChange: vi.fn(),
   };
 
-  it('shows labeled playback, page, highlight, and view controls by default', () => {
+  it('shows only main page and play controls until More is opened', () => {
     render(<ControlDock {...dockProps} />);
 
+    for (const name of ['Previous page', 'Next page', 'Play', 'More controls']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    expect(screen.getByLabelText('Page number')).toHaveValue(1);
+    expect(screen.getByText('of 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play' })).toHaveTextContent('Play');
+
     for (const name of [
-      'Previous page',
-      'Next page',
-      'Play',
+      'Slow',
+      'Faster',
+      'Previous',
+      'Next',
+      'Sentence',
+      'Easy text',
+      'Icons only',
+    ]) {
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    }
+  });
+
+  it('reveals secondary controls when More is opened and can hide them again', () => {
+    render(<ControlDock {...dockProps} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'More controls' }));
+
+    for (const name of [
       'Slow',
       'Faster',
       'Previous',
@@ -129,17 +151,20 @@ describe('ControlDock', () => {
       'Easy text',
       'Book page',
       'Icons only',
+      'Hide controls',
     ]) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
-    expect(screen.getByLabelText('Page number')).toHaveValue(1);
-    expect(screen.getByText('of 2')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Play' })).toHaveTextContent('▶');
-    expect(screen.getByRole('button', { name: 'Play' })).toHaveTextContent('Play');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide controls' }));
+    expect(screen.queryByRole('button', { name: 'Slow' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'More controls' })).toBeInTheDocument();
   });
 
   it('hides visible labels in icons-only mode while keeping accessible names', () => {
     render(<ControlDock {...dockProps} showLabels={false} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'More controls' }));
 
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show labels' })).toBeInTheDocument();
