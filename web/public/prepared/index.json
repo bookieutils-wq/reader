@@ -1,5 +1,40 @@
 [
   {
+    "id": "class-8-math",
+    "title": "Mathematics",
+    "classLabel": "Class 8",
+    "language": "en-IN",
+    "preparedPath": "/prepared/class-8-math.json"
+  },
+  {
+    "id": "class-8-science",
+    "title": "Science",
+    "classLabel": "Class 8",
+    "language": "en-IN",
+    "preparedPath": "/prepared/class-8-science.json"
+  },
+  {
+    "id": "class-8-social",
+    "title": "Social Science",
+    "classLabel": "Class 8",
+    "language": "en-IN",
+    "preparedPath": "/prepared/class-8-social.json"
+  },
+  {
+    "id": "class-8-tamil",
+    "title": "Tamil",
+    "classLabel": "Class 8",
+    "language": "ta-IN",
+    "preparedPath": "/prepared/class-8-tamil.json"
+  },
+  {
+    "id": "class-8-pe",
+    "title": "Physical Education",
+    "classLabel": "Class 8",
+    "language": "en-IN",
+    "preparedPath": "/prepared/class-8-pe.json"
+  },
+  {
     "id": "class-8-english",
     "title": "English",
     "classLabel": "Class 8",
