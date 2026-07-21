@@ -417,12 +417,25 @@ body::after {
 
 .control-dock__more-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.65rem;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.control-dock__card {
+  min-width: 0;
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+  align-content: start;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(232, 240, 232, 0.28);
+  border-radius: 9px;
 }
 
 .control-dock__more-grid .dock-picker {
+  width: 100%;
   justify-items: center;
 }
 
@@ -430,6 +443,7 @@ body::after {
   display: grid;
   gap: 0.45rem;
   justify-items: center;
+  width: 100%;
 }
 
 .control-dock__playback,
@@ -437,9 +451,11 @@ body::after {
 .control-dock__prefs,
 .dock-picker__choices {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
 }
 
 .control-dock__page-jump {
@@ -518,6 +534,13 @@ body::after {
   outline: 3px solid var(--highlight);
   outline-offset: 2px;
   transform: translateY(-2px);
+}
+
+.control-dock__more .dock-button:hover,
+.control-dock__more .dock-chip:hover,
+.control-dock__more .dock-button:focus-visible,
+.control-dock__more .dock-chip:focus-visible {
+  transform: translateY(-1px);
 }
 
 .dock-button:disabled:hover,
@@ -736,10 +759,6 @@ body::after {
 }
 
 @media (min-width: 601px) and (max-width: 1100px) {
-  .control-dock__more-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .reader-page {
     padding-bottom: 10rem;
   }

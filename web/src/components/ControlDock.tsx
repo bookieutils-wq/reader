@@ -87,7 +87,7 @@ export default function ControlDock({
       {moreOpen ? (
         <div className="control-dock__more" id="control-dock-more">
           <div className="control-dock__more-grid">
-            <div className="dock-picker" aria-label="Navigate" role="group">
+            <div className="dock-picker control-dock__card" aria-label="Navigate" role="group">
               {showLabels ? <span className="dock-picker__label">Navigate</span> : null}
               <div className="dock-picker__choices control-dock__playback">
                 <button
@@ -106,7 +106,7 @@ export default function ControlDock({
               </div>
             </div>
 
-            <div className="dock-picker" aria-label="Speed" role="group">
+            <div className="dock-picker control-dock__card" aria-label="Speed" role="group">
               {showLabels ? <span className="dock-picker__label">Speed</span> : null}
               <div className="dock-picker__choices control-dock__speed">
                 <button aria-label="Slow" className="dock-button" onClick={onSlower} type="button">
@@ -126,9 +126,11 @@ export default function ControlDock({
               </div>
             </div>
 
-            <HighlightModePicker mode={mode} onChange={onModeChange} showLabels={showLabels} />
+            <div className="control-dock__card">
+              <HighlightModePicker mode={mode} onChange={onModeChange} showLabels={showLabels} />
+            </div>
 
-            <div className="control-dock__show-group">
+            <div className="control-dock__show-group control-dock__card">
               <ViewToggle view={view} onChange={onViewChange} showLabels={showLabels} />
               <div className="control-dock__prefs">
                 <button

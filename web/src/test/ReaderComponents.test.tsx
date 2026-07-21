@@ -171,6 +171,14 @@ describe('ControlDock', () => {
     expect(screen.getByText('Navigate')).toBeInTheDocument();
     expect(screen.getByText('Speed')).toBeInTheDocument();
 
+    const more = screen.getByLabelText('Reading controls').querySelector('.control-dock__more-grid');
+    expect(more).not.toBeNull();
+    expect(more!.querySelectorAll('.control-dock__card')).toHaveLength(4);
+
+    const showGroup = screen.getByRole('group', { name: 'Reader view' }).closest('.control-dock__card');
+    expect(showGroup).not.toBeNull();
+    expect(showGroup!.contains(screen.getByRole('button', { name: 'Icons only' }))).toBe(true);
+
     fireEvent.click(screen.getByRole('button', { name: 'Hide controls' }));
     expect(screen.queryByRole('button', { name: 'Slow' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'More controls' })).toBeInTheDocument();
