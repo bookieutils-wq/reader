@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "prepare-book": "tsx src/cli.ts"
+    "prepare-book": "tsx src/cli.ts",
+    "prepare-library": "tsx src/prepareLibraryCli.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,44 @@
+[
+  {
+    "pdf": "Class 8/English_2024_Edition.pdf",
+    "id": "class-8-english",
+    "title": "English",
+    "classLabel": "Class 8",
+    "language": "en-IN"
+  },
+  {
+    "pdf": "Class 8/Mathematics_English_2025_Edition.pdf",
+    "id": "class-8-math",
+    "title": "Mathematics",
+    "classLabel": "Class 8",
+    "language": "en-IN"
+  },
+  {
+    "pdf": "Class 8/Science_English_2024_Edition.pdf",
+    "id": "class-8-science",
+    "title": "Science",
+    "classLabel": "Class 8",
+    "language": "en-IN"
+  },
+  {
+    "pdf": "Class 8/Social_Science_English_2025_Edition.pdf",
+    "id": "class-8-social",
+    "title": "Social Science",
+    "classLabel": "Class 8",
+    "language": "en-IN"
+  },
+  {
+    "pdf": "Class 8/Tamil_2025_Edition.pdf",
+    "id": "class-8-tamil",
+    "title": "Tamil",
+    "classLabel": "Class 8",
+    "language": "ta-IN"
+  },
+  {
+    "pdf": "Class 8/Physical_Education-Tr.Resource_Book_English.pdf",
+    "id": "class-8-pe",
+    "title": "Physical Education",
+    "classLabel": "Class 8",
+    "language": "en-IN"
+  }
+]

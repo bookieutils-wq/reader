@@ -4,3 +4,4 @@
 web/node_modules
 web/dist
 tools/prep/node_modules
+tools/prep/test/fixtures/

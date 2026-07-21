@@ -1,17 +1,62 @@
 # Studybook
 
-Studybook is a browser-based read-along library for Class 8 textbooks. Its **Notebook & Chalk** theme uses a playful school aesthetic with large, clear reading controls.
+Studybook is a browser-based read-along library for Class textbooks. Its **Notebook & Chalk** theme uses a playful school aesthetic with large, clear reading controls.
 
-## Prepare a book
+## Folder layout
 
-Install the prep tool once:
+Put PDFs under `books/<Class Name>/`:
+
+```text
+books/
+  catalog.json          # optional metadata overrides
+  Class 8/
+    English_2024_Edition.pdf
+    Mathematics_English_2025_Edition.pdf
+    ...
+  Class 7/              # add more classes the same way
+    English.pdf
+```
+
+Then generate prepared reading data (and public PDF symlinks) with the library script.
+
+## Prepare the whole library
 
 ```bash
 cd tools/prep
 npm install
+npm run prepare-library
 ```
 
-Then prepare a PDF:
+Useful flags:
+
+| Flag | Meaning |
+| --- | --- |
+| `--class "Class 7"` | Only prepare one class folder |
+| `--skip-existing` | Skip books that already have prepared JSON |
+| `--max-pages 20` | Quick test run (limited pages) |
+| `--catalog ../../books/catalog.json` | Metadata overrides (default path) |
+| `--books ../../books` | Source PDF root |
+| `--out ../../web/public/prepared` | Output prepared JSON |
+
+### Optional catalog overrides
+
+Auto-discovery builds ids/titles/languages from folder + filename. To control names precisely (recommended for stable ids), edit `books/catalog.json`:
+
+```json
+[
+  {
+    "pdf": "Class 7/English.pdf",
+    "id": "class-7-english",
+    "title": "English",
+    "classLabel": "Class 7",
+    "language": "en-IN"
+  }
+]
+```
+
+Tamil books should use `"language": "ta-IN"`.
+
+### Prepare a single PDF
 
 ```bash
 npm run prepare-book -- \
@@ -24,8 +69,6 @@ npm run prepare-book -- \
   --out "../../web/public/prepared"
 ```
 
-The command writes the prepared book JSON and updates `web/public/prepared/index.json`. Make sure the PDF is also available under `web/public/books/` at the URL passed to `--public-pdf`. Omit `--max-pages` for a full preparation; add `--max-pages N` only for a limited test run.
-
 ## Run locally
 
 ```bash
@@ -35,3 +78,7 @@ npm run dev
 ```
 
 Open the local URL printed by Vite. Chrome is recommended for the most accurate word-by-word speech synchronization, and a Chrome smoke test of speech playback is recommended before release.
+
+## Current Class 8 status
+
+All Class 8 textbooks under `books/Class 8/` are already fully prepared (full page counts) in `web/public/prepared/`. Adding another class is: drop PDFs into `books/Class N/`, add catalog entries if you want, then run `npm run prepare-library -- --class "Class N"`.
