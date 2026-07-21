@@ -86,33 +86,66 @@ export default function ControlDock({
     >
       {moreOpen ? (
         <div className="control-dock__more" id="control-dock-more">
-          <div className="control-dock__playback" aria-label="Playback" role="group">
-            <button aria-label="Previous" className="dock-button" onClick={onPrev} type="button">
-              <span aria-hidden="true">{'\u23EE'}</span>
-              <DockLabel show={showLabels}>Previous</DockLabel>
-            </button>
-            <button aria-label="Next" className="dock-button" onClick={onNext} type="button">
-              <span aria-hidden="true">{'\u23ED'}</span>
-              <DockLabel show={showLabels}>Next</DockLabel>
-            </button>
+          <div className="control-dock__more-grid">
+            <div className="dock-picker" aria-label="Navigate" role="group">
+              {showLabels ? <span className="dock-picker__label">Navigate</span> : null}
+              <div className="dock-picker__choices control-dock__playback">
+                <button
+                  aria-label="Previous"
+                  className="dock-button"
+                  onClick={onPrev}
+                  type="button"
+                >
+                  <span aria-hidden="true">{'\u23EE'}</span>
+                  <DockLabel show={showLabels}>Previous</DockLabel>
+                </button>
+                <button aria-label="Next" className="dock-button" onClick={onNext} type="button">
+                  <span aria-hidden="true">{'\u23ED'}</span>
+                  <DockLabel show={showLabels}>Next</DockLabel>
+                </button>
+              </div>
+            </div>
+
+            <div className="dock-picker" aria-label="Speed" role="group">
+              {showLabels ? <span className="dock-picker__label">Speed</span> : null}
+              <div className="dock-picker__choices control-dock__speed">
+                <button aria-label="Slow" className="dock-button" onClick={onSlower} type="button">
+                  <span aria-hidden="true">{'\uD83D\uDC22'}</span>
+                  <DockLabel show={showLabels}>Slow</DockLabel>
+                </button>
+                <output aria-label="Current speed">{rate.toFixed(1)}&times;</output>
+                <button
+                  aria-label="Faster"
+                  className="dock-button"
+                  onClick={onFaster}
+                  type="button"
+                >
+                  <span aria-hidden="true">{'\uD83D\uDC07'}</span>
+                  <DockLabel show={showLabels}>Faster</DockLabel>
+                </button>
+              </div>
+            </div>
+
+            <HighlightModePicker mode={mode} onChange={onModeChange} showLabels={showLabels} />
+
+            <div className="control-dock__show-group">
+              <ViewToggle view={view} onChange={onViewChange} showLabels={showLabels} />
+              <div className="control-dock__prefs">
+                <button
+                  aria-label={showLabels ? 'Icons only' : 'Show labels'}
+                  aria-pressed={!showLabels}
+                  className="dock-button dock-button--prefs"
+                  onClick={() => onShowLabelsChange(!showLabels)}
+                  type="button"
+                >
+                  <span aria-hidden="true">{showLabels ? '\u25A1' : '\u2630'}</span>
+                  <DockLabel show={showLabels}>Icons only</DockLabel>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="control-dock__speed" aria-label="Reading speed" role="group">
-            <button aria-label="Slow" className="dock-button" onClick={onSlower} type="button">
-              <span aria-hidden="true">{'\uD83D\uDC22'}</span>
-              <DockLabel show={showLabels}>Slow</DockLabel>
-            </button>
-            <output aria-label="Current speed">{rate.toFixed(1)}&times;</output>
-            <button aria-label="Faster" className="dock-button" onClick={onFaster} type="button">
-              <span aria-hidden="true">{'\uD83D\uDC07'}</span>
-              <DockLabel show={showLabels}>Faster</DockLabel>
-            </button>
-          </div>
-
-          <HighlightModePicker mode={mode} onChange={onModeChange} showLabels={showLabels} />
-          <ViewToggle view={view} onChange={onViewChange} showLabels={showLabels} />
-
-          <div className="control-dock__bookmarks" aria-label="Bookmarks">
+          <div className="control-dock__bookmarks" aria-label="Bookmarks" role="group">
             <button
               type="button"
               className="dock-button"
@@ -128,19 +161,6 @@ export default function ControlDock({
               onRename={onRenameBookmark}
               onRemove={onRemoveBookmark}
             />
-          </div>
-
-          <div className="control-dock__prefs">
-            <button
-              aria-label={showLabels ? 'Icons only' : 'Show labels'}
-              aria-pressed={!showLabels}
-              className="dock-button dock-button--prefs"
-              onClick={() => onShowLabelsChange(!showLabels)}
-              type="button"
-            >
-              <span aria-hidden="true">{showLabels ? '\u25A1' : '\u2630'}</span>
-              <DockLabel show={showLabels}>Icons only</DockLabel>
-            </button>
           </div>
         </div>
       ) : null}

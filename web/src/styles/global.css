@@ -409,12 +409,27 @@ body::after {
 
 .control-dock__more {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.65rem;
-  align-items: center;
-  justify-content: center;
   padding-bottom: 0.55rem;
   border-bottom: 2px solid rgba(232, 240, 232, 0.25);
+}
+
+.control-dock__more-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: start;
+}
+
+.control-dock__more-grid .dock-picker {
+  justify-items: center;
+}
+
+.control-dock__show-group {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
 }
 
 .control-dock__playback,
@@ -652,6 +667,8 @@ body::after {
   width: 100%;
   display: grid;
   gap: 0.55rem;
+  padding-top: 0.35rem;
+  border-top: 2px solid rgba(232, 240, 232, 0.25);
 }
 
 .control-dock__bookmarks .bookmark-list__item {
@@ -709,12 +726,20 @@ body::after {
     overflow-y: auto;
   }
 
+  .control-dock__more-grid {
+    grid-template-columns: 1fr;
+  }
+
   .reader-page:has(.control-dock--more-open) {
     padding-bottom: 22rem;
   }
 }
 
 @media (min-width: 601px) and (max-width: 1100px) {
+  .control-dock__more-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .reader-page {
     padding-bottom: 10rem;
   }

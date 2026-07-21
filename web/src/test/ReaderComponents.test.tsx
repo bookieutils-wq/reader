@@ -163,6 +163,14 @@ describe('ControlDock', () => {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
 
+    expect(screen.getByRole('group', { name: 'Navigate' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Speed' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Highlight mode' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Reader view' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Bookmarks' })).toBeInTheDocument();
+    expect(screen.getByText('Navigate')).toBeInTheDocument();
+    expect(screen.getByText('Speed')).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Hide controls' }));
     expect(screen.queryByRole('button', { name: 'Slow' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'More controls' })).toBeInTheDocument();
