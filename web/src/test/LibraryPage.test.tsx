@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
-import { addBookmark } from '../lib/bookmarks';
+import { addBookmark, setPendingJump } from '../lib/bookmarks';
 import type { PreparedBook } from '../types/book';
 
 const library = [
@@ -24,6 +24,26 @@ const preparedBook: PreparedBook = {
   words: [{ id: 0, text: 'Welcome', page: 1, bbox: { x: 0, y: 0, w: 10, h: 10 } }],
   lines: [{ id: 0, page: 1, startWordId: 0, endWordId: 0, text: 'Welcome' }],
   sentences: [{ id: 0, page: 1, startWordId: 0, endWordId: 0, text: 'Welcome' }],
+};
+
+const twoSentenceBook: PreparedBook = {
+  ...preparedBook,
+  pages: [
+    { pageNumber: 1, width: 100, height: 100 },
+    { pageNumber: 2, width: 100, height: 100 },
+  ],
+  words: [
+    { id: 0, text: 'Welcome', page: 1, bbox: { x: 0, y: 0, w: 10, h: 10 } },
+    { id: 1, text: 'Later.', page: 2, bbox: { x: 0, y: 0, w: 10, h: 10 } },
+  ],
+  lines: [
+    { id: 0, page: 1, startWordId: 0, endWordId: 0, text: 'Welcome' },
+    { id: 1, page: 2, startWordId: 1, endWordId: 1, text: 'Later.' },
+  ],
+  sentences: [
+    { id: 0, page: 1, startWordId: 0, endWordId: 0, text: 'Welcome' },
+    { id: 1, page: 2, startWordId: 1, endWordId: 1, text: 'Later.' },
+  ],
 };
 
 afterEach(() => {
@@ -100,5 +120,25 @@ describe('LibraryPage', () => {
       '/prepared/class-8-english.json',
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
+  });
+
+  it('applies a pending bookmark jump to a second sentence when opening the reader', async () => {
+    setPendingJump('class-8-english', 1);
+    window.location.hash = '#/read/class-8-english';
+    vi.stubGlobal('speechSynthesis', { cancel: vi.fn() });
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = String(input);
+      return Promise.resolve(
+        new Response(JSON.stringify(url.endsWith('index.json') ? library : twoSentenceBook)),
+      );
+    });
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Later.')).toHaveClass('is-active');
+    });
+    expect(screen.queryByText('Welcome')).not.toBeInTheDocument();
+    expect(sessionStorage.getItem('studybook.pendingJump')).toBeNull();
   });
 });

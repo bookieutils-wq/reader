@@ -1,4 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  addBookmark,
+  consumePendingJump,
+  getBookmarksForBook,
+  removeBookmark,
+  renameBookmark,
+  type Bookmark,
+} from '../lib/bookmarks';
 import { withBasePath } from '../lib/assetUrl';
 import { usePlayback } from '../lib/playback/usePlayback';
 import { WebSpeechEngine } from '../lib/speech/WebSpeechEngine';
@@ -15,6 +23,27 @@ interface ReaderPageProps {
 function LoadedReader({ book }: { book: PreparedBook }) {
   const engine = useMemo(() => new WebSpeechEngine(), []);
   const playback = usePlayback(book, engine);
+  const [bookmarks, setBookmarks] = useState<Bookmark[]>(() => getBookmarksForBook(book.id));
+
+  function refreshBookmarks() {
+    setBookmarks(getBookmarksForBook(book.id));
+  }
+
+  const playbackRef = useRef(playback);
+  playbackRef.current = playback;
+
+  useEffect(() => {
+    const wordId = consumePendingJump(book.id);
+    if (wordId == null) return;
+    playbackRef.current.pause();
+    playbackRef.current.jumpToWordId(wordId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount for this book
+  }, [book.id]);
+
+  function openBookmark(bookmark: Bookmark) {
+    playback.pause();
+    playback.jumpToWordId(bookmark.wordId);
+  }
 
   return (
     <>
@@ -63,6 +92,25 @@ function LoadedReader({ book }: { book: PreparedBook }) {
         onGoToPage={playback.goToPage}
         showLabels={playback.showLabels}
         onShowLabelsChange={playback.setShowLabels}
+        bookmarks={bookmarks}
+        onSaveBookmark={() => {
+          addBookmark({
+            bookId: book.id,
+            wordId: playback.currentWordId,
+            page: playback.currentPage,
+            text: playback.currentRange?.text ?? '',
+          });
+          refreshBookmarks();
+        }}
+        onOpenBookmark={openBookmark}
+        onRenameBookmark={(id, label) => {
+          renameBookmark(id, label);
+          refreshBookmarks();
+        }}
+        onRemoveBookmark={(id) => {
+          removeBookmark(id);
+          refreshBookmarks();
+        }}
       />
     </>
   );

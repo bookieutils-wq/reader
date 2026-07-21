@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import CleanReader from '../components/CleanReader';
 import ControlDock from '../components/ControlDock';
 import { getHighlightStyle, resolvePdfPage } from '../components/pdfReaderUtils';
+import type { Bookmark } from '../lib/bookmarks';
 import type { PreparedBook } from '../types/book';
 
 const book: PreparedBook = {
@@ -110,6 +111,11 @@ describe('ControlDock', () => {
     onGoToPage: vi.fn(),
     showLabels: true,
     onShowLabelsChange: vi.fn(),
+    bookmarks: [] as Bookmark[],
+    onSaveBookmark: vi.fn(),
+    onOpenBookmark: vi.fn(),
+    onRenameBookmark: vi.fn(),
+    onRemoveBookmark: vi.fn(),
   };
 
   it('shows only main page and play controls until More is opened', () => {
@@ -150,6 +156,7 @@ describe('ControlDock', () => {
       'Word',
       'Easy text',
       'Book page',
+      'Save bookmark',
       'Icons only',
       'Hide controls',
     ]) {
@@ -181,5 +188,35 @@ describe('ControlDock', () => {
     fireEvent.submit(input.closest('form')!);
 
     expect(onGoToPage).toHaveBeenCalledWith(2);
+  });
+
+  it('saves and lists bookmarks inside More', () => {
+    const onSaveBookmark = vi.fn();
+    const onOpenBookmark = vi.fn();
+    render(
+      <ControlDock
+        {...dockProps}
+        bookmarks={[
+          {
+            id: 'b1',
+            bookId: 'test-book',
+            wordId: 0,
+            page: 1,
+            label: 'Page 1 - One two.',
+            createdAt: 1,
+          },
+        ]}
+        onSaveBookmark={onSaveBookmark}
+        onOpenBookmark={onOpenBookmark}
+        onRenameBookmark={vi.fn()}
+        onRemoveBookmark={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'More controls' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save bookmark' }));
+    expect(onSaveBookmark).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Page 1 - One two.' }));
+    expect(onOpenBookmark).toHaveBeenCalled();
   });
 });

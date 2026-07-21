@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { HighlightMode } from '../types/book';
+import type { Bookmark } from '../lib/bookmarks';
 import type { ReaderView } from '../lib/progress';
+import BookmarkList from './BookmarkList';
 import HighlightModePicker from './HighlightModePicker';
 import ViewToggle from './ViewToggle';
 
@@ -22,6 +24,11 @@ interface ControlDockProps {
   onGoToPage: (page: number) => void;
   showLabels: boolean;
   onShowLabelsChange: (showLabels: boolean) => void;
+  bookmarks: Bookmark[];
+  onSaveBookmark: () => void;
+  onOpenBookmark: (bookmark: Bookmark) => void;
+  onRenameBookmark: (id: string, label: string) => void;
+  onRemoveBookmark: (id: string) => void;
 }
 
 function DockLabel({ show, children }: { show: boolean; children: string }) {
@@ -47,6 +54,11 @@ export default function ControlDock({
   onGoToPage,
   showLabels,
   onShowLabelsChange,
+  bookmarks,
+  onSaveBookmark,
+  onOpenBookmark,
+  onRenameBookmark,
+  onRemoveBookmark,
 }: ControlDockProps) {
   const [draftPage, setDraftPage] = useState(String(currentPage));
   const [moreOpen, setMoreOpen] = useState(false);
@@ -99,6 +111,24 @@ export default function ControlDock({
 
           <HighlightModePicker mode={mode} onChange={onModeChange} showLabels={showLabels} />
           <ViewToggle view={view} onChange={onViewChange} showLabels={showLabels} />
+
+          <div className="control-dock__bookmarks" aria-label="Bookmarks">
+            <button
+              type="button"
+              className="dock-button"
+              aria-label="Save bookmark"
+              onClick={onSaveBookmark}
+            >
+              <span aria-hidden="true">{'\u2605'}</span>
+              <DockLabel show={showLabels}>Save bookmark</DockLabel>
+            </button>
+            <BookmarkList
+              bookmarks={bookmarks}
+              onOpen={onOpenBookmark}
+              onRename={onRenameBookmark}
+              onRemove={onRemoveBookmark}
+            />
+          </div>
 
           <div className="control-dock__prefs">
             <button
