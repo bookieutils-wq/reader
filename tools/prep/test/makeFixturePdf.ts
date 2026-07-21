@@ -6,9 +6,21 @@ export async function writeFixturePdf(outPath: string): Promise<void> {
   const doc = await PDFDocument.create();
   const page = doc.addPage([400, 300]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  page.drawText('Hello world. Next sentence.', {
+  page.drawText('Hello world.', {
     x: 50,
+    y: 198,
+    size: 14,
+    font,
+  });
+  page.drawText('Next sentence.', {
+    x: 150,
     y: 200,
+    size: 14,
+    font,
+  });
+  page.drawText('Second line.', {
+    x: 50,
+    y: 160,
     size: 14,
     font,
   });
