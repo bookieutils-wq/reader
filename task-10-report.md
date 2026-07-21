@@ -9,7 +9,12 @@
 
 ## Verification
 
-- `npm test` — 28 tests passed.
-- `npm run lint` — passed.
-- `npm run build` — passed.
+- `npm test`  28 tests passed.
+- `npm run lint`  passed.
+- `npm run build`  passed.
 - Chrome speech playback was not manually exercised in this agent environment.
+
+## Fix: ControlDock touch targets
+
+- Set `.dock-button` and `.dock-chip` to `min-width` and `min-height: var(--control-min)` (56px); removed redundant overrides on `.dock-button--play`.
+- Re-ran `npm test` in `web/`.

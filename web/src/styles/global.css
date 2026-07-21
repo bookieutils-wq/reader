@@ -370,7 +370,8 @@ body::after {
 
 .dock-button,
 .dock-chip {
-  min-height: 44px;
+  min-width: var(--control-min);
+  min-height: var(--control-min);
   padding: 0.55rem 0.75rem;
   color: var(--chalk-text);
   background: transparent;
@@ -398,8 +399,6 @@ body::after {
 }
 
 .dock-button--play {
-  min-width: var(--control-min);
-  min-height: var(--control-min);
   color: #173326;
   background: var(--accent-play);
   border-color: #d8f4de;
