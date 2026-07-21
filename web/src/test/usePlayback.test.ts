@@ -100,6 +100,7 @@ describe('usePlayback', () => {
     const { result } = renderHook(() => usePlayback(book, engine));
 
     act(() => result.current.play());
+    const firstUtterance = engine.speakCalls[0];
     act(() => result.current.next());
     expect(result.current.unitIndex).toBe(1);
     expect(engine.speakCalls.at(-1)?.text).toBe('Three four.');
@@ -112,6 +113,41 @@ describe('usePlayback', () => {
     expect(result.current.isPlaying).toBe(false);
     expect(result.current.unitIndex).toBe(0);
     expect(engine.cancelCalls).toBe(4);
+
+    act(() => firstUtterance?.onEnd?.());
+    expect(result.current.unitIndex).toBe(0);
+    expect(engine.speakCalls).toHaveLength(3);
+  });
+
+  it('cancels speech on unmount and ignores the stale completion callback', () => {
+    const engine = new FakeSpeechEngine();
+    const { result, unmount } = renderHook(() => usePlayback(book, engine));
+
+    act(() => result.current.play());
+    const utterance = engine.speakCalls[0];
+
+    unmount();
+    expect(engine.cancelCalls).toBe(2);
+
+    act(() => utterance?.onEnd?.());
+    expect(engine.speakCalls).toHaveLength(1);
+  });
+
+  it('cancels active speech when a mode has no ranges', () => {
+    localStorage.setItem(
+      'studybook.prefs',
+      JSON.stringify({ mode: 'line', rate: 0.9, view: 'scroll' }),
+    );
+    const engine = new FakeSpeechEngine();
+    const bookWithoutSentences = { ...book, sentences: [] };
+    const { result } = renderHook(() => usePlayback(bookWithoutSentences, engine));
+
+    act(() => result.current.play());
+    act(() => result.current.setMode('sentence'));
+
+    expect(result.current.currentRange).toBeNull();
+    expect(result.current.isPlaying).toBe(false);
+    expect(engine.cancelCalls).toBe(2);
   });
 
   it('jumps by word id and maps the cursor when changing modes', () => {
@@ -120,12 +156,12 @@ describe('usePlayback', () => {
 
     act(() => result.current.jumpToWordId(3));
     expect(result.current.unitIndex).toBe(1);
-    expect(result.current.currentRange.startWordId).toBe(2);
+    expect(result.current.currentRange?.startWordId).toBe(2);
 
     act(() => result.current.setMode('word'));
     expect(result.current.mode).toBe('word');
     expect(result.current.unitIndex).toBe(2);
-    expect(result.current.currentRange.text).toBe('Three');
+    expect(result.current.currentRange?.text).toBe('Three');
   });
 
   it('changes rate in tenths and clamps persisted preferences to supported limits', () => {

@@ -34,8 +34,17 @@ export function usePlayback(book: PreparedBook, engine: SpeechEngine) {
   const isPlayingRef = useRef(false);
   const utteranceIdRef = useRef(0);
 
+  useEffect(() => {
+    return () => {
+      isPlayingRef.current = false;
+      utteranceIdRef.current += 1;
+      engine.cancel();
+      setIsPlaying(false);
+    };
+  }, [book, engine]);
+
   const boundedIndex = Math.min(Math.max(unitIndex, 0), Math.max(ranges.length - 1, 0));
-  const currentRange = ranges[boundedIndex] as RangeUnit;
+  const currentRange: RangeUnit | null = ranges[boundedIndex] ?? null;
   const currentWordId = currentRange?.startWordId ?? 0;
 
   useEffect(() => {
@@ -54,6 +63,8 @@ export function usePlayback(book: PreparedBook, engine: SpeechEngine) {
   function speakUnit(index: number, units: RangeUnit[] = ranges): void {
     const range = units[index];
     if (!range) {
+      utteranceIdRef.current += 1;
+      engine.cancel();
       isPlayingRef.current = false;
       setIsPlaying(false);
       return;
