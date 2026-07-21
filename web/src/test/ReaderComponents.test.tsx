@@ -2,13 +2,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CleanReader from '../components/CleanReader';
 import ControlDock from '../components/ControlDock';
-import { getHighlightStyle, resolvePdfPage } from '../components/PdfReader';
+import { getHighlightStyle, resolvePdfPage } from '../components/pdfReaderUtils';
 import type { PreparedBook } from '../types/book';
-
-vi.mock('pdfjs-dist', () => ({
-  GlobalWorkerOptions: {},
-  getDocument: vi.fn(),
-}));
 
 const book: PreparedBook = {
   id: 'test-book',
