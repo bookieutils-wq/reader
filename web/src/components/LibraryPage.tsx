@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { withBasePath } from '../lib/assetUrl';
 import type { LibraryEntry } from '../types/book';
 import BookTile from './BookTile';
 
@@ -9,7 +10,7 @@ export default function LibraryPage() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch('/prepared/index.json', { signal: controller.signal })
+    fetch(withBasePath('/prepared/index.json'), { signal: controller.signal })
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Library request failed: ${response.status}`);

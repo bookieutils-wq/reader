@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { withBasePath } from '../lib/assetUrl';
 import { usePlayback } from '../lib/playback/usePlayback';
 import { WebSpeechEngine } from '../lib/speech/WebSpeechEngine';
 import type { LibraryEntry, PreparedBook } from '../types/book';
@@ -73,7 +74,7 @@ export default function ReaderPage({ bookId }: ReaderPageProps) {
 
     async function loadBook() {
       try {
-        const indexResponse = await fetch('/prepared/index.json', {
+        const indexResponse = await fetch(withBasePath('/prepared/index.json'), {
           signal: controller.signal,
         });
         if (!indexResponse.ok) throw new Error(`Index request failed: ${indexResponse.status}`);
@@ -81,7 +82,9 @@ export default function ReaderPage({ bookId }: ReaderPageProps) {
         const entry = entries.find((candidate) => candidate.id === bookId);
         if (!entry) throw new Error(`Unknown book: ${bookId}`);
 
-        const bookResponse = await fetch(entry.preparedPath, { signal: controller.signal });
+        const bookResponse = await fetch(withBasePath(entry.preparedPath), {
+          signal: controller.signal,
+        });
         if (!bookResponse.ok) throw new Error(`Book request failed: ${bookResponse.status}`);
         setBook((await bookResponse.json()) as PreparedBook);
         setStatus('ready');

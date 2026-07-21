@@ -6,6 +6,7 @@ import {
   type RenderTask,
 } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { withBasePath } from '../lib/assetUrl';
 import type { PreparedBook, RangeUnit } from '../types/book';
 import { getHighlightStyle, resolvePdfPage } from './pdfReaderUtils';
 
@@ -55,7 +56,7 @@ export default function PdfReader({ book, currentRange, currentWordId }: PdfRead
 
   useEffect(() => {
     let active = true;
-    const loadingTask = getDocument({ url: book.pdfPath });
+    const loadingTask = getDocument({ url: withBasePath(book.pdfPath) });
     setStatus('loading');
     setPdfDocument(null);
 

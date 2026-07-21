@@ -79,6 +79,17 @@ npm run dev
 
 Open the local URL printed by Vite. Chrome is recommended for the most accurate word-by-word speech synchronization, and a Chrome smoke test of speech playback is recommended before release.
 
+## Deploy to GitHub Pages
+
+The workflow at `.github/workflows/deploy-pages.yml` deploys the app whenever `main` is pushed.
+
+1. Push this repository to a **public GitHub repository** (required for free GitHub Pages).
+2. Open **Settings → Pages** in GitHub.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
+4. Push `main`, or manually run **Deploy Studybook to GitHub Pages** from the Actions tab.
+
+The workflow installs and tests `web/`, builds `web/dist/`, and publishes that self-contained directory. Vite uses relative asset paths so the app works under a project URL such as `https://USERNAME.github.io/studybook/`.
+
 ## Current Class 8 status
 
 All Class 8 textbooks under `books/Class 8/` are already fully prepared (full page counts) in `web/public/prepared/`. Adding another class is: drop PDFs into `books/Class N/`, add catalog entries if you want, then run `npm run prepare-library -- --class "Class N"`.
