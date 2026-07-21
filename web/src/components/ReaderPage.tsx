@@ -58,6 +58,11 @@ function LoadedReader({ book }: { book: PreparedBook }) {
         onViewChange={playback.setView}
         rate={playback.rate}
         view={playback.view}
+        currentPage={playback.currentPage}
+        pageCount={playback.pageCount}
+        onGoToPage={playback.goToPage}
+        showLabels={playback.showLabels}
+        onShowLabelsChange={playback.setShowLabels}
       />
     </>
   );

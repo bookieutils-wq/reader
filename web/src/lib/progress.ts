@@ -6,6 +6,7 @@ export interface ReaderPrefs {
   mode: HighlightMode;
   rate: number;
   view: ReaderView;
+  showLabels: boolean;
 }
 
 export interface BookProgress {
@@ -17,7 +18,12 @@ export interface BookProgress {
 const PREFS_KEY = 'studybook.prefs';
 const progressKey = (id: string) => `studybook.progress.${id}`;
 
-const DEFAULT_PREFS: ReaderPrefs = { mode: 'sentence', rate: 0.9, view: 'easy' };
+const DEFAULT_PREFS: ReaderPrefs = {
+  mode: 'sentence',
+  rate: 0.9,
+  view: 'easy',
+  showLabels: true,
+};
 
 const MIN_RATE = 0.6;
 const MAX_RATE = 1.2;

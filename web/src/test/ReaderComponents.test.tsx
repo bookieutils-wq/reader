@@ -92,25 +92,32 @@ describe('PdfReader helpers', () => {
 });
 
 describe('ControlDock', () => {
-  it('shows labeled playback, highlight, and view controls', () => {
-    render(
-      <ControlDock
-        isPlaying={false}
-        onPlay={vi.fn()}
-        onPause={vi.fn()}
-        onSlower={vi.fn()}
-        onFaster={vi.fn()}
-        onPrev={vi.fn()}
-        onNext={vi.fn()}
-        mode="sentence"
-        onModeChange={vi.fn()}
-        view="easy"
-        onViewChange={vi.fn()}
-        rate={0.9}
-      />,
-    );
+  const dockProps = {
+    isPlaying: false,
+    onPlay: vi.fn(),
+    onPause: vi.fn(),
+    onSlower: vi.fn(),
+    onFaster: vi.fn(),
+    onPrev: vi.fn(),
+    onNext: vi.fn(),
+    mode: 'sentence' as const,
+    onModeChange: vi.fn(),
+    view: 'easy' as const,
+    onViewChange: vi.fn(),
+    rate: 0.9,
+    currentPage: 1,
+    pageCount: 2,
+    onGoToPage: vi.fn(),
+    showLabels: true,
+    onShowLabelsChange: vi.fn(),
+  };
+
+  it('shows labeled playback, page, highlight, and view controls by default', () => {
+    render(<ControlDock {...dockProps} />);
 
     for (const name of [
+      'Previous page',
+      'Next page',
       'Play',
       'Slow',
       'Faster',
@@ -121,9 +128,33 @@ describe('ControlDock', () => {
       'Word',
       'Easy text',
       'Book page',
+      'Icons only',
     ]) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
-    expect(screen.getByText('▶')).toBeInTheDocument();
+    expect(screen.getByLabelText('Page number')).toHaveValue(1);
+    expect(screen.getByText('of 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Play' })).toHaveTextContent('▶');
+    expect(screen.getByRole('button', { name: 'Play' })).toHaveTextContent('Play');
+  });
+
+  it('hides visible labels in icons-only mode while keeping accessible names', () => {
+    render(<ControlDock {...dockProps} showLabels={false} />);
+
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show labels' })).toBeInTheDocument();
+    expect(screen.queryByText('Play')).not.toBeInTheDocument();
+    expect(screen.queryByText('Previous page')).not.toBeInTheDocument();
+  });
+
+  it('jumps to a typed page number', () => {
+    const onGoToPage = vi.fn();
+    render(<ControlDock {...dockProps} onGoToPage={onGoToPage} />);
+
+    const input = screen.getByLabelText('Page number');
+    fireEvent.change(input, { target: { value: '2' } });
+    fireEvent.submit(input.closest('form')!);
+
+    expect(onGoToPage).toHaveBeenCalledWith(2);
   });
 });

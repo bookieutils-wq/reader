@@ -30,20 +30,23 @@ const book: PreparedBook = {
   classLabel: 'Class 1',
   language: 'en-US',
   pdfPath: '/test.pdf',
-  pages: [{ pageNumber: 1, width: 100, height: 100 }],
+  pages: [
+    { pageNumber: 1, width: 100, height: 100 },
+    { pageNumber: 2, width: 100, height: 100 },
+  ],
   words: [
     { id: 0, text: 'One', page: 1, bbox: { x: 0, y: 0, w: 10, h: 10 } },
     { id: 1, text: 'two.', page: 1, bbox: { x: 10, y: 0, w: 10, h: 10 } },
-    { id: 2, text: 'Three', page: 1, bbox: { x: 0, y: 10, w: 10, h: 10 } },
-    { id: 3, text: 'four.', page: 1, bbox: { x: 10, y: 10, w: 10, h: 10 } },
+    { id: 2, text: 'Three', page: 2, bbox: { x: 0, y: 10, w: 10, h: 10 } },
+    { id: 3, text: 'four.', page: 2, bbox: { x: 10, y: 10, w: 10, h: 10 } },
   ],
   lines: [
     { id: 0, page: 1, startWordId: 0, endWordId: 1, text: 'One two.' },
-    { id: 1, page: 1, startWordId: 2, endWordId: 3, text: 'Three four.' },
+    { id: 1, page: 2, startWordId: 2, endWordId: 3, text: 'Three four.' },
   ],
   sentences: [
     { id: 0, page: 1, startWordId: 0, endWordId: 1, text: 'One two.' },
-    { id: 1, page: 1, startWordId: 2, endWordId: 3, text: 'Three four.' },
+    { id: 1, page: 2, startWordId: 2, endWordId: 3, text: 'Three four.' },
   ],
 };
 
@@ -162,6 +165,19 @@ describe('usePlayback', () => {
     expect(result.current.mode).toBe('word');
     expect(result.current.unitIndex).toBe(2);
     expect(result.current.currentRange?.text).toBe('Three');
+  });
+
+  it('goes to a page by jumping to that page\'s first word', () => {
+    const { result } = renderHook(() => usePlayback(book, new FakeSpeechEngine()));
+
+    expect(result.current.currentPage).toBe(1);
+    act(() => result.current.goToPage(2));
+    expect(result.current.currentPage).toBe(2);
+    expect(result.current.currentWordId).toBe(2);
+
+    act(() => result.current.goToPage(1));
+    expect(result.current.currentPage).toBe(1);
+    expect(result.current.currentWordId).toBe(0);
   });
 
   it('changes rate in tenths and clamps persisted preferences to supported limits', () => {

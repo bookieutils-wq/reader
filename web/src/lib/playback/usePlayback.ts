@@ -23,6 +23,7 @@ export function usePlayback(book: PreparedBook, engine: SpeechEngine) {
   const [mode, setModeState] = useState<HighlightMode>(initialPrefs.mode);
   const [rate, setRate] = useState(initialPrefs.rate);
   const [view, setView] = useState<ReaderView>(initialPrefs.view);
+  const [showLabels, setShowLabels] = useState(initialPrefs.showLabels);
   const ranges = useMemo(() => getUnitRanges(book, mode), [book, mode]);
   const [unitIndex, setUnitIndex] = useState(() => {
     const progress = loadProgress(book.id);
@@ -46,10 +47,15 @@ export function usePlayback(book: PreparedBook, engine: SpeechEngine) {
   const boundedIndex = Math.min(Math.max(unitIndex, 0), Math.max(ranges.length - 1, 0));
   const currentRange: RangeUnit | null = ranges[boundedIndex] ?? null;
   const currentWordId = currentRange?.startWordId ?? 0;
+  const currentPage =
+    currentRange?.page ??
+    book.words.find((word) => word.id === currentWordId)?.page ??
+    book.pages[0]?.pageNumber ??
+    1;
 
   useEffect(() => {
-    savePrefs({ mode, rate, view });
-  }, [mode, rate, view]);
+    savePrefs({ mode, rate, view, showLabels });
+  }, [mode, rate, view, showLabels]);
 
   useEffect(() => {
     if (!currentRange) return;
@@ -122,6 +128,16 @@ export function usePlayback(book: PreparedBook, engine: SpeechEngine) {
     moveTo(findUnitIndexAtWord(ranges, wordId));
   }
 
+  function goToPage(pageNumber: number): void {
+    const targetPage = Math.min(
+      Math.max(pageNumber, book.pages[0]?.pageNumber ?? 1),
+      book.pages[book.pages.length - 1]?.pageNumber ?? 1,
+    );
+    const firstWord = book.words.find((word) => word.page === targetPage);
+    if (!firstWord) return;
+    jumpToWordId(firstWord.id);
+  }
+
   function setMode(nextMode: HighlightMode): void {
     const nextRanges = getUnitRanges(book, nextMode);
     const nextIndex = findUnitIndexAtWord(nextRanges, currentWordId);
@@ -146,14 +162,19 @@ export function usePlayback(book: PreparedBook, engine: SpeechEngine) {
     faster,
     view,
     setView,
+    showLabels,
+    setShowLabels,
     unitIndex: boundedIndex,
     currentRange,
     currentWordId,
+    currentPage,
+    pageCount: book.pages.length,
     isPlaying,
     play,
     pause,
     next,
     prev,
     jumpToWordId,
+    goToPage,
   };
 }

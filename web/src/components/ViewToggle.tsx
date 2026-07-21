@@ -3,12 +3,13 @@ import type { ReaderView } from '../lib/progress';
 interface ViewToggleProps {
   view: ReaderView;
   onChange: (view: ReaderView) => void;
+  showLabels: boolean;
 }
 
-export default function ViewToggle({ view, onChange }: ViewToggleProps) {
+export default function ViewToggle({ view, onChange, showLabels }: ViewToggleProps) {
   return (
     <div className="dock-picker" aria-label="Reader view" role="group">
-      <span className="dock-picker__label">Show</span>
+      {showLabels ? <span className="dock-picker__label">Show</span> : null}
       <div className="dock-picker__choices">
         <button
           aria-label="Easy text"
@@ -17,7 +18,7 @@ export default function ViewToggle({ view, onChange }: ViewToggleProps) {
           onClick={() => onChange('easy')}
           type="button"
         >
-          Easy text
+          {showLabels ? 'Easy text' : 'Aa'}
         </button>
         <button
           aria-label="Book page"
@@ -26,7 +27,7 @@ export default function ViewToggle({ view, onChange }: ViewToggleProps) {
           onClick={() => onChange('book')}
           type="button"
         >
-          Book page
+          {showLabels ? 'Book page' : '\uD83D\uDCD6'}
         </button>
       </div>
     </div>

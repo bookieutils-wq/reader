@@ -380,10 +380,10 @@ body::after {
   bottom: 0.75rem;
   left: max(0.75rem, calc(50% - 480px + 0.75rem));
   display: grid;
-  grid-template-columns: 1.3fr 0.8fr 1fr 1fr;
-  gap: 0.8rem;
+  grid-template-columns: 1.4fr 1.2fr 0.9fr 1fr 1fr auto;
+  gap: 0.7rem;
   align-items: center;
-  padding: 1rem;
+  padding: 0.85rem 1rem;
   color: var(--chalk-text);
   background:
     radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.06) 0 1px, transparent 2px),
@@ -394,8 +394,10 @@ body::after {
   box-shadow: 0 8px 0 rgba(12, 31, 24, 0.25);
 }
 
+.control-dock__pages,
 .control-dock__playback,
 .control-dock__speed,
+.control-dock__prefs,
 .dock-picker__choices {
   display: flex;
   gap: 0.45rem;
@@ -403,8 +405,47 @@ body::after {
   justify-content: center;
 }
 
+.control-dock__page-jump {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-min);
+  padding: 0.2rem 0.45rem;
+  border: 2px solid rgba(232, 240, 232, 0.35);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.control-dock__page-jump-label,
+.control-dock__page-total {
+  color: #c9e7cf;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.control-dock__page-jump input {
+  width: 3.4rem;
+  min-height: 2.4rem;
+  padding: 0.2rem 0.35rem;
+  color: var(--ink);
+  background: #fffef5;
+  border: 2px solid #d9c89e;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+}
+
 .dock-button,
 .dock-chip {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
   min-width: var(--control-min);
   min-height: var(--control-min);
   padding: 0.55rem 0.75rem;
@@ -418,6 +459,12 @@ body::after {
   transition: transform 120ms ease, background-color 120ms ease;
 }
 
+.dock-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  transform: none;
+}
+
 .dock-button:hover,
 .dock-button:focus-visible,
 .dock-chip:hover,
@@ -426,6 +473,13 @@ body::after {
   outline: 3px solid var(--highlight);
   outline-offset: 2px;
   transform: translateY(-2px);
+}
+
+.dock-button:disabled:hover,
+.dock-button:disabled:focus-visible {
+  background: transparent;
+  outline: none;
+  transform: none;
 }
 
 .dock-button:active,
@@ -437,6 +491,18 @@ body::after {
   color: #173326;
   background: var(--accent-play);
   border-color: #d8f4de;
+}
+
+.dock-button--prefs[aria-pressed="true"] {
+  color: #26341f;
+  background: var(--highlight);
+  border-color: #fff7a3;
+}
+
+.control-dock--icons-only .dock-button,
+.control-dock--icons-only .dock-chip {
+  min-width: var(--control-min);
+  padding: 0.55rem;
 }
 
 .control-dock__speed output {
@@ -465,6 +531,18 @@ body::after {
   border-color: #fff7a3;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (max-width: 600px) {
   .app-shell {
     padding-left: 0.75rem;
@@ -489,7 +567,7 @@ body::after {
 
   .reader-page {
     padding-right: 0.25rem;
-    padding-bottom: 34rem;
+    padding-bottom: 38rem;
     padding-left: 1.75rem;
   }
 
@@ -509,9 +587,9 @@ body::after {
   }
 }
 
-@media (min-width: 601px) and (max-width: 900px) {
+@media (min-width: 601px) and (max-width: 1100px) {
   .reader-page {
-    padding-bottom: 29rem;
+    padding-bottom: 32rem;
   }
 
   .control-dock {

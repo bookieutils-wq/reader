@@ -5,9 +5,15 @@ beforeEach(() => localStorage.clear());
 
 describe('prefs', () => {
   it('returns defaults then round-trips', () => {
-    expect(loadPrefs()).toEqual({ mode: 'sentence', rate: 0.9, view: 'easy' });
-    savePrefs({ mode: 'line', rate: 0.7, view: 'book' });
+    expect(loadPrefs()).toEqual({
+      mode: 'sentence',
+      rate: 0.9,
+      view: 'easy',
+      showLabels: true,
+    });
+    savePrefs({ mode: 'line', rate: 0.7, view: 'book', showLabels: false });
     expect(loadPrefs().mode).toBe('line');
+    expect(loadPrefs().showLabels).toBe(false);
   });
 });
 

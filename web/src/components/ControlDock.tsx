@@ -1,3 +1,4 @@
+import { useEffect, useState, type FormEvent } from 'react';
 import type { HighlightMode } from '../types/book';
 import type { ReaderView } from '../lib/progress';
 import HighlightModePicker from './HighlightModePicker';
@@ -16,6 +17,16 @@ interface ControlDockProps {
   view: ReaderView;
   onViewChange: (view: ReaderView) => void;
   rate: number;
+  currentPage: number;
+  pageCount: number;
+  onGoToPage: (page: number) => void;
+  showLabels: boolean;
+  onShowLabelsChange: (showLabels: boolean) => void;
+}
+
+function DockLabel({ show, children }: { show: boolean; children: string }) {
+  if (!show) return null;
+  return <span className="dock-button__label">{children}</span>;
 }
 
 export default function ControlDock({
@@ -31,17 +42,78 @@ export default function ControlDock({
   view,
   onViewChange,
   rate,
+  currentPage,
+  pageCount,
+  onGoToPage,
+  showLabels,
+  onShowLabelsChange,
 }: ControlDockProps) {
+  const [draftPage, setDraftPage] = useState(String(currentPage));
+
+  useEffect(() => {
+    setDraftPage(String(currentPage));
+  }, [currentPage]);
+
+  function submitPage(event: FormEvent) {
+    event.preventDefault();
+    const nextPage = Number.parseInt(draftPage, 10);
+    if (!Number.isInteger(nextPage)) {
+      setDraftPage(String(currentPage));
+      return;
+    }
+    onGoToPage(nextPage);
+  }
+
   return (
-    <aside className="control-dock" aria-label="Reading controls">
-      <div className="control-dock__playback">
+    <aside
+      className={`control-dock${showLabels ? '' : ' control-dock--icons-only'}`}
+      aria-label="Reading controls"
+    >
+      <div className="control-dock__pages" aria-label="Page navigation" role="group">
         <button
-          aria-label="Previous"
+          aria-label="Previous page"
           className="dock-button"
-          onClick={onPrev}
+          disabled={currentPage <= 1}
+          onClick={() => onGoToPage(currentPage - 1)}
           type="button"
         >
-          <span aria-hidden="true">&larr;</span> Previous
+          <span aria-hidden="true">{'\u25C0'}</span>
+          <DockLabel show={showLabels}>Previous page</DockLabel>
+        </button>
+
+        <form className="control-dock__page-jump" onSubmit={submitPage}>
+          <label className="control-dock__page-jump-label" htmlFor="page-number-input">
+            Page
+          </label>
+          <input
+            aria-label="Page number"
+            id="page-number-input"
+            inputMode="numeric"
+            min={1}
+            max={pageCount}
+            onChange={(event) => setDraftPage(event.target.value)}
+            type="number"
+            value={draftPage}
+          />
+          <span className="control-dock__page-total">of {pageCount}</span>
+        </form>
+
+        <button
+          aria-label="Next page"
+          className="dock-button"
+          disabled={currentPage >= pageCount}
+          onClick={() => onGoToPage(currentPage + 1)}
+          type="button"
+        >
+          <DockLabel show={showLabels}>Next page</DockLabel>
+          <span aria-hidden="true">{'\u25B6'}</span>
+        </button>
+      </div>
+
+      <div className="control-dock__playback" aria-label="Playback" role="group">
+        <button aria-label="Previous" className="dock-button" onClick={onPrev} type="button">
+          <span aria-hidden="true">{'\u23EE'}</span>
+          <DockLabel show={showLabels}>Previous</DockLabel>
         </button>
         <button
           aria-label={isPlaying ? 'Pause' : 'Play'}
@@ -50,25 +122,41 @@ export default function ControlDock({
           type="button"
         >
           <span aria-hidden="true">{isPlaying ? '\u23F8' : '\u25B6'}</span>
-          {isPlaying ? 'Pause' : 'Play'}
+          <DockLabel show={showLabels}>{isPlaying ? 'Pause' : 'Play'}</DockLabel>
         </button>
         <button aria-label="Next" className="dock-button" onClick={onNext} type="button">
-          Next <span aria-hidden="true">&rarr;</span>
+          <span aria-hidden="true">{'\u23ED'}</span>
+          <DockLabel show={showLabels}>Next</DockLabel>
         </button>
       </div>
 
       <div className="control-dock__speed" aria-label="Reading speed" role="group">
         <button aria-label="Slow" className="dock-button" onClick={onSlower} type="button">
-          Slow
+          <span aria-hidden="true">{'\uD83D\uDC22'}</span>
+          <DockLabel show={showLabels}>Slow</DockLabel>
         </button>
         <output aria-label="Current speed">{rate.toFixed(1)}&times;</output>
         <button aria-label="Faster" className="dock-button" onClick={onFaster} type="button">
-          Faster
+          <span aria-hidden="true">{'\uD83D\uDC07'}</span>
+          <DockLabel show={showLabels}>Faster</DockLabel>
         </button>
       </div>
 
-      <HighlightModePicker mode={mode} onChange={onModeChange} />
-      <ViewToggle view={view} onChange={onViewChange} />
+      <HighlightModePicker mode={mode} onChange={onModeChange} showLabels={showLabels} />
+      <ViewToggle view={view} onChange={onViewChange} showLabels={showLabels} />
+
+      <div className="control-dock__prefs">
+        <button
+          aria-label={showLabels ? 'Icons only' : 'Show labels'}
+          aria-pressed={!showLabels}
+          className="dock-button dock-button--prefs"
+          onClick={() => onShowLabelsChange(!showLabels)}
+          type="button"
+        >
+          <span aria-hidden="true">{showLabels ? '\u25A1' : '\u2630'}</span>
+          <DockLabel show={showLabels}>Icons only</DockLabel>
+        </button>
+      </div>
     </aside>
   );
 }
